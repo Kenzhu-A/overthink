@@ -27,11 +27,13 @@ const post = (body: unknown, headers: Record<string, string> = {}) =>
 /* A stub network: each provider's reply is a status, a JSON payload, or a hang. */
 type Reply = number | 'hang' | object | string;
 const calls: { host: string; body: Record<string, unknown> }[] = [];
-let network: { gemini: Reply; groq: Reply } = { gemini: 500, groq: 500 };
+/** Without `geminiBackup`, both Gemini models answer alike. */
+let network: { gemini: Reply; geminiBackup?: Reply; groq: Reply } = { gemini: 500, groq: 500 };
 globalThis.fetch = (async (url: string, init: RequestInit) => {
   const isGemini = url.includes('googleapis');
   calls.push({ host: isGemini ? 'gemini' : 'groq', body: JSON.parse(init.body as string) });
-  const reply = isGemini ? network.gemini : network.groq;
+  const isBackup = url.includes('gemini-3.1-flash-lite');
+  const reply = !isGemini ? network.groq : isBackup ? network.geminiBackup ?? network.gemini : network.gemini;
   if (reply === 'hang') return new Promise((_, no) => init.signal!.addEventListener('abort', () => no(init.signal!.reason)));
   if (typeof reply === 'number') return new Response('{}', { status: reply });
   const text = typeof reply === 'string' ? reply : JSON.stringify(reply);
@@ -72,6 +74,20 @@ check('failover: a hanging Gemini is dropped at 4.5s', async () => {
   const { meta } = await runDirector(samples[0]);
   assert.equal(meta.provider, 'groq');
   assert.ok(meta.latencyMs >= 4400 && meta.latencyMs < 5200, `${meta.latencyMs}ms`);
+});
+
+check('failover: an overloaded Gemini hands over to its backup model, inside the same 4.5s', async () => {
+  withKeys();
+  network = { gemini: 503, geminiBackup: goodSpirit, groq: 500 };
+  calls.length = 0;
+  const { meta } = await runDirector(samples[0]);
+  assert.equal(meta.provider, 'gemini');
+  assert.equal(meta.model, 'gemini-3.1-flash-lite');
+  assert.deepEqual(calls.map((c) => c.host), ['gemini', 'gemini']);
+  network = { gemini: 503, geminiBackup: 'hang', groq: goodSpirit };
+  const late = (await runDirector(samples[0])).meta;
+  assert.equal(late.provider, 'groq');
+  assert.ok(late.latencyMs < 5200, `${late.latencyMs}ms`);
 });
 
 check('Gemini payload: right model settings, no sampling knobs, no prefilled turn', async () => {

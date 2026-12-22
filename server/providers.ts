@@ -2,10 +2,12 @@ import type { Prompt } from './prompts.js';
 
 export interface Provider {
   id: 'gemini' | 'groq';
-  model: string;
+  /** Tried in order; a later model only gets the time the earlier ones left. */
+  models: readonly string[];
+  /** For all of this provider's models together. */
   timeoutMs: number;
   apiKey(): string | undefined;
-  ask(prompt: Prompt, apiKey: string, signal: AbortSignal): Promise<unknown>;
+  ask(prompt: Prompt, model: string, apiKey: string, signal: AbortSignal): Promise<unknown>;
 }
 
 const MAX_OUTPUT_TOKENS = 700;
@@ -31,12 +33,12 @@ interface GeminiReply { candidates?: { content?: { parts?: { text?: string; thou
 /** Gemini 3.5+ takes no temperature, top_p or top_k, and must not be given a prefilled model turn. */
 export const gemini: Provider = {
   id: 'gemini',
-  model: 'gemini-3.5-flash-lite',
+  models: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'], // 3.5 answers 503 when it is in high demand
   timeoutMs: 4500,
   apiKey: () => process.env.GEMINI_API_KEY,
-  async ask(prompt, apiKey, signal) {
+  async ask(prompt, model, apiKey, signal) {
     const reply = (await postJson(
-      `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       { 'x-goog-api-key': apiKey },
       {
         system_instruction: { parts: [{ text: prompt.system }] },
@@ -59,15 +61,15 @@ interface GroqReply { choices?: { message?: { content?: string } }[] }
 
 export const groq: Provider = {
   id: 'groq',
-  model: 'openai/gpt-oss-20b',
+  models: ['openai/gpt-oss-20b'],
   timeoutMs: 3500,
   apiKey: () => process.env.GROQ_API_KEY,
-  async ask(prompt, apiKey, signal) {
+  async ask(prompt, model, apiKey, signal) {
     const reply = (await postJson(
       'https://api.groq.com/openai/v1/chat/completions',
       { authorization: `Bearer ${apiKey}` },
       {
-        model: this.model,
+        model,
         messages: [{ role: 'system', content: prompt.system }, { role: 'user', content: prompt.user }],
         response_format: { type: 'json_schema', json_schema: { name: prompt.name, strict: true, schema: prompt.schema } },
         reasoning_effort: 'low',

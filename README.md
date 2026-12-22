@@ -64,7 +64,7 @@ thinks, and lighting a floor's lanterns opens its gate without any AI at all.
 | `compile_worry` | You pin a worry | A new playable room on the elevator |
 
 ```
-browser ── /api/director ──> 1. Gemini  gemini-3.5-flash-lite   (4.5 s)
+browser ── /api/director ──> 1. Gemini  gemini-3.5-flash-lite   (4.5 s, shared with its backup, gemini-3.1-flash-lite)
    │                         2. Groq    openai/gpt-oss-20b      (3.5 s)
    │                         3. local rules, always available
    └── offline or no server: the same local rules run in the browser
