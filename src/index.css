@@ -1,3 +1,33 @@
 @import "tailwindcss";
-html,body,#root{height:100%;margin:0;overflow:hidden;background:#0d1522;color:#ffdfa0;font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif}
-canvas{touch-action:none;display:block}
+
+html, body, #root { height: 100%; margin: 0; background: #07080d; overflow: hidden; }
+body { font-family: ui-monospace, "Cascadia Mono", "Courier New", monospace; color: #e8e2d4; user-select: none; }
+canvas { image-rendering: pixelated; display: block; }
+.px-panel { background: rgb(14 15 26 / 0.82); border: 2px solid #4a4666; box-shadow: 0 0 0 2px #0a0a12; }
+.px-btn { border: 2px solid #8a7fb5; background: #232039; padding: 0.5em 1em; cursor: pointer; }
+.px-btn:hover:not(:disabled), .px-btn:focus-visible { background: #3a3560; border-color: #f8c86c; outline: none; }
+.px-btn:disabled { opacity: 0.4; cursor: default; }
+button, input { font: inherit; color: inherit; }
+.px-input { box-sizing: border-box; width: 100%; border: 2px solid #4a4666; background: #0a0a12; padding: 0.35em 0.6em; user-select: text; }
+.px-input:focus { border-color: #f8c86c; outline: none; }
+.px-input::placeholder { color: #8d879a; }
+.px-bubble { position: relative; background: rgb(18 17 32 / 0.94); border: 2px solid #9c8ad6; box-shadow: 0 0 0 2px #0a0a12; padding: 0.65em 0.8em; overflow-wrap: anywhere; }
+/* Stepped pixel tail pointing at the spirit. */
+.px-bubble::after { content: ''; position: absolute; top: 100%; left: calc(var(--tail, 50%) - 0.6em); width: 1.2em; height: 0.9em; background: #9c8ad6; clip-path: polygon(0 0, 100% 0, 100% 33%, 78% 33%, 78% 66%, 62% 66%, 62% 100%, 38% 100%, 38% 66%, 22% 66%, 22% 33%, 0 33%); }
+.px-dots i { display: inline-block; width: 0.4em; height: 0.4em; margin-right: 0.35em; background: currentColor; animation: px-dot 0.9s steps(2) infinite; }
+.px-dots i:nth-child(2) { animation-delay: 0.15s; }
+.px-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes px-dot { 50% { transform: translateY(-0.3em); } }
+.px-cork { border: 0.5em solid #6d5338; background: #7d5c3a; box-shadow: 0 0 0 2px #0a0a12; }
+.px-note { display: flex; flex-direction: column; gap: 0.3em; border: 2px solid transparent; padding: 0.8em 0.7em; color: #2a1d10; }
+.px-note:disabled { opacity: 0.5; }
+button.px-note:hover:not(:disabled), button.px-note:focus-visible { border-color: #fff6cf; outline: none; transform: translateY(-2px); }
+.px-log { background: #0c0c16; border-left: 2px solid #4a4666; user-select: text; }
+.px-log, .px-panel, .px-cork { scrollbar-width: thin; scrollbar-color: #4a4666 #0c0c16; }
+.px-log-title { margin: 0 0 0.35em; font-size: 1em; color: #c9bdf0; }
+.px-pill { border: 2px solid #4a4666; background: rgb(14 15 26 / 0.82); padding: 0.25em 0.9em; cursor: pointer; }
+.px-pill:hover, .px-pill:focus-visible { border-color: #f8c86c; outline: none; }
+.px-option { display: flex; flex-direction: column; gap: 0.1em; border: 2px solid transparent; background: transparent; padding: 0.35em 0.7em; text-align: left; cursor: pointer; }
+.px-option:hover, .px-option:focus-visible { border-color: #f8c86c; background: #232039; outline: none; }
+.px-key { display: inline-block; min-width: 1.5em; border: 1px solid #b08a5e; border-bottom-width: 3px; background: #f1dfb0; padding: 0 0.35em; color: #3d2e22; font: inherit; font-size: 0.85em; text-align: center; }
+.px-share { margin: 0; background: #0a0a12; padding: 0.6em; font: inherit; font-size: 1.15em; line-height: 1.5; text-align: center; user-select: text; }
